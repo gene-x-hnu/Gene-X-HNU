@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Mobile-first viewport setup for responsive sizing across phones, tablets, and desktops -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GENE X — HNU Medical Education & Entertainment Hub</title>
+
+  <!-- Tailwind CSS for responsive layout and utility styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Inter font family -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          keyframes: {
+            pulseRing: {
+              '0%': { transform: 'scale(0.96)', opacity: '0.6' },
+              '70%': { transform: 'scale(1.1)', opacity: '0' },
+              '100%': { transform: 'scale(1.1)', opacity: '0' },
+            },
+            gentleFloat: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-4px)' },
+            },
+          },
+          animation: {
+            pulseRing: 'pulseRing 2.5s cubic-bezier(0.24, 0, 0.38, 1) infinite',
+            gentleFloat: 'gentleFloat 4s ease-in-out infinite',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Clean medical & creative student hub background */
+    body {
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(at 12% 10%, rgba(13, 148, 136, 0.11) 0px, transparent 52%),
+        radial-gradient(at 88% 16%, rgba(79, 70, 229, 0.10) 0px, transparent 52%),
+        radial-gradient(at 50% 95%, rgba(244, 63, 94, 0.08) 0px, transparent 52%);
+      min-height: 100vh;
+    }
+
+    .hub-card {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .hub-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -10px rgba(15, 23, 42, 0.14);
+    }
+  </style>
+</head>
+
+<body class="text-slate-900 font-sans antialiased selection:bg-teal-100 selection:text-teal-900">
+  <div class="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+
+    <!-- Top Utility Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3 mb-6">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 border border-teal-200/80 shadow-xs text-xs sm:text-sm font-semibold text-teal-800">
+        <span class="relative flex h-2.5 w-2.5">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-teal-600"></span>
+        </span>
+        <span>HNU Medical Students • 100% Free Service</span>
+      </div>
+
+      <button
+        id="toggleEditorBtn"
+        type="button"
+        class="p-3 sm:px-4 sm:py-2.5 rounded-xl bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-700 border border-slate-200 shadow-xs text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition cursor-pointer"
+        aria-expanded="false"
+      >
+        <svg class="w-4 h-4 text-indigo-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+        </svg>
+        <span id="toggleEditorLabel">Edit Links</span>
+      </button>
+    </header>
+
+    <!-- Non-blocking Feedback Banner (replaces alert()) -->
+    <div
+      id="toastBanner"
+      role="status"
+      aria-live="polite"
+      class="hidden mb-6 p-3.5 rounded-2xl bg-slate-900 text-white text-sm font-medium shadow-lg flex items-center justify-between gap-3"
+    >
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span id="toastDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+        <span id="toastMessage" class="truncate">Done</span>
+      </div>
+      <button
+        id="closeToastBtn"
+        type="button"
+        class="text-xs font-semibold text-slate-300 hover:text-white px-2.5 py-1 rounded-lg cursor-pointer shrink-0"
+      >
+        Close
+      </button>
+    </div>
+
+    <!-- Responsive Two-Column Layout -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+      <!-- Left Column: GENE X Profile & Direct Link Buttons -->
+      <section class="lg:col-span-7 space-y-5">
+
+        <!-- Brand & Bio Header Card -->
+        <div class="bg-white/95 backdrop-blur rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-sm">
+          <div class="h-1.5 w-full bg-gradient-to-r from-teal-500 via-indigo-500 to-rose-500 rounded-full mb-5"></div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5">
+            <!-- Custom SVG Brand Emblem -->
+            <div class="relative shrink-0 self-start sm:self-center">
+              <div class="animate-pulseRing absolute inset-0 rounded-2xl bg-teal-400/30"></div>
+              <div class="animate-gentleFloat relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-teal-600 via-indigo-600 to-rose-500 p-0.5 shadow-md">
+                <div class="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center">
+                  <svg class="w-10 h-10 sm:w-11 sm:h-11" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M14 9C14 18 34 18 34 27C34 33 27 36.5 21 39" stroke="#2dd4bf" stroke-width="3" stroke-linecap="round" />
+                    <path d="M34 9C34 18 14 18 14 27C14 33 21 36.5 27 39" stroke="#818cf8" stroke-width="3" stroke-linecap="round" />
+                    <line x1="17" y1="13" x2="31" y2="13" stroke="#f43f5e" stroke-width="2.2" stroke-linecap="round" />
+                    <line x1="18" y1="22.5" x2="30" y2="22.5" stroke="#cbd5e1" stroke-width="2.2" stroke-linecap="round" />
+                    <line x1="17" y1="32" x2="31" y2="32" stroke="#2dd4bf" stroke-width="2.2" stroke-linecap="round" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+                  GENE X
+                </h1>
+                <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-teal-50 text-teal-700 border border-teal-200">
+                  HNU Med Students
+                </span>
+              </div>
+
+              <p class="mt-1 text-sm sm:text-base font-semibold text-indigo-700">
+                Free Medical Education &amp; Entertainment
+              </p>
+
+              <p class="mt-2.5 text-sm leading-relaxed text-slate-600">
+                We are GENE X, HNU university medical students providing accessible medical education and engaging entertainment as a free service.
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap gap-2 text-xs font-medium text-slate-600">
+            <span class="px-3 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-100">🩺 Medical Education</span>
+            <span class="px-3 py-1 rounded-full bg-rose-50 text-rose-800 border border-rose-100">🎬 Fun &amp; Entertainment</span>
+            <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-100">🎓 HNU Community</span>
+          </div>
+        </div>
+
+        <!-- Direct Link & Contact Buttons Container -->
+        <div id="linksList" class="space-y-3.5">
+          <!-- Dynamically rendered by JavaScript -->
+        </div>
+
+        <!-- Optional Link & Published URL Editor -->
+        <div
+          id="editorDrawer"
+          class="hidden bg-white rounded-3xl p-5 sm:p-6 border-2 border-indigo-200 shadow-md space-y-5"
+        >
+          <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Customize Links</h2>
+              <p class="text-xs text-slate-500">Changes are saved only in this browser.</p>
+            </div>
+            <button
+              id="resetBtn"
+              type="button"
+              class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 transition cursor-pointer"
+            >
+              Reset Defaults
+            </button>
+          </div>
+
+          <!-- Add New Link Form -->
+          <form id="addItemForm" class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-3">
+            <h3 class="text-sm font-bold text-slate-800">Add Another Link or Contact</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="itemTitleInput" class="block text-xs font-medium text-slate-600 mb-1">Button Label</label>
+                <input
+                  id="itemTitleInput"
+                  type="text"
+                  required
+                  placeholder="e.g., YouTube or Study Guide"
+                  class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 focus:border-teal-500 focus:ring-2 focus:ring-teal-200 text-sm outline-none"
+                />
+              </div>
+              <div>
+                <label for="itemTypeInput" class="block text-xs font-medium text-slate-600 mb-1">Category</label>
+                <select
+                  id="itemTypeInput"
+                  class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 focus:border-teal-500 focus:ring-2 focus:ring-teal-200 text-sm outline-none"
+                >
+                  <option value="link">Web / Social Link</option>
+                  <option value="email">Email (with Copy + Mailto)</option>
+                  <option value="whatsapp">WhatsApp</option>
+                  <option value="tiktok">TikTok</option>
+                  <option value="instagram">Instagram</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label for="itemTargetInput" class="block text-xs font-medium text-slate-600 mb-1">URL or Email Address</label>
+              <input
+                id="itemTargetInput"
+                type="text"
+                required
+                placeholder="https://... or Gene.x.hnu@gmail.com"
+                class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 focus:border-teal-500 focus:ring-2 focus:ring-teal-200 text-sm outline-none"
+              />
+            </div>
+            <button
+              type="submit"
+              class="p-3 sm:px-4 sm:py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-xs transition cursor-pointer"
+            >
+              + Add Link
+            </button>
+          </form>
+
+          <!-- Manage Existing Items -->
+          <div class="space-y-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Active Buttons</h3>
+            <div id="manageItemsList" class="space-y-2"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Live Static QR Code Generator & Permanent Hosting Guide -->
+      <aside class="lg:col-span-5 space-y-6">
+        <!-- New QR Code slot: put your QR image in the same folder as index.html and name it qr.png -->
+        <div class="bg-white/95 backdrop-blur rounded-3xl p-6 border border-slate-200/80 shadow-sm">
+          <div class="mb-4">
+            <h2 class="text-lg font-bold text-slate-900">Scan to Open</h2>
+            <p class="text-xs text-slate-500">GENE X QR code</p>
+          </div>
+          <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/80 flex items-center justify-center">
+            <div class="w-full max-w-[260px] aspect-square bg-white rounded-2xl border border-slate-200/70 flex items-center justify-center overflow-hidden">
+              <img id="qrImage" src="qr.png" alt="GENE X QR code" class="hidden w-full h-full object-contain p-3" />
+              <div id="qrPlaceholder" class="text-center px-4 text-slate-400 border-2 border-dashed border-slate-200 rounded-xl w-[calc(100%-24px)] h-[calc(100%-24px)] flex items-center justify-center text-sm font-medium">
+                New QR code goes here
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="mt-10 pt-6 border-t border-slate-200/80 text-center text-xs text-slate-500">
+      <p>GENE X • HNU University Medical Students • Free Medical Education &amp; Entertainment</p>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'gene_x_link_hub_v2';
+
+      const DEFAULTS = {
+        hubUrl: 'https://gene-x-hnu.github.io/',
+        qrTargetId: 'hub',
+        items: [
+          {
+            id: 'tiktok',
+            type: 'tiktok',
+            title: 'TikTok',
+            subtitle: '@gene.x.hnu • Medical clips & fun videos',
+            target: 'https://www.tiktok.com/@gene.x.hnu?_r=1&_t=ZS-9C2FvR8zmop',
+            badge: 'TikTok',
+          },
+          {
+            id: 'instagram',
+            type: 'instagram',
+            title: 'Instagram',
+            subtitle: '@gene_x_hnu • Med education & updates',
+            target: 'https://www.instagram.com/gene_x_hnu?dmpr=MWYyOHVsaTJ1ZjgyYg==',
+            badge: 'Instagram',
+          },
+          {
+            id: 'gmail',
+            type: 'email',
+            title: 'Gmail',
+            subtitle: 'Gene.x.hnu@gmail.com • Email us directly',
+            target: 'Gene.x.hnu@gmail.com',
+            badge: 'Email',
+          },
+          {
+            id: 'whatsapp',
+            type: 'whatsapp',
+            title: 'WhatsApp',
+            subtitle: 'Join our WhatsApp community group',
+            target: 'https://chat.whatsapp.com/L3E4CLiDrwO9kLqjByhSVd?s=cl&p=a&iam=2',
+            badge: 'WhatsApp',
+          },
+        ],
+      };
+
+      let appState = loadSavedState();
+      let toastTimer = null;
+
+      // DOM elements
+      const linksList = document.getElementById('linksList');
+      const manageItemsList = document.getElementById('manageItemsList');
+      const toggleEditorBtn = document.getElementById('toggleEditorBtn');
+      const toggleEditorLabel = document.getElementById('toggleEditorLabel');
+      const editorDrawer = document.getElementById('editorDrawer');
+      const resetBtn = document.getElementById('resetBtn');
+      const addItemForm = document.getElementById('addItemForm');
+      const itemTitleInput = document.getElementById('itemTitleInput');
+      const itemTypeInput = document.getElementById('itemTypeInput');
+      const itemTargetInput = document.getElementById('itemTargetInput');
+      const toastBanner = document.getElementById('toastBanner');
+      const toastMessage = document.getElementById('toastMessage');
+      const toastDot = document.getElementById('toastDot');
+      const closeToastBtn = document.getElementById('closeToastBtn');
+
+      function cloneDefaults() {
+        return JSON.parse(JSON.stringify(DEFAULTS));
+      }
+
+      function loadSavedState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return cloneDefaults();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.items) || parsed.items.length === 0) {
+            return cloneDefaults();
+          }
+          return {
+            hubUrl: typeof parsed.hubUrl === 'string' && parsed.hubUrl.trim() ? parsed.hubUrl.trim() : DEFAULTS.hubUrl,
+            qrTargetId: typeof parsed.qrTargetId === 'string' ? parsed.qrTargetId : 'hub',
+            items: parsed.items,
+          };
+        } catch (err) {
+          console.error('Failed to load state:', err);
+          return cloneDefaults();
+        }
+      }
+
+      function persistState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        } catch (err) {
+          console.error('Failed to save state:', err);
+        }
+      }
+
+      function showToast(msg, variant = 'ok') {
+        if (toastTimer) clearTimeout(toastTimer);
+        toastMessage.textContent = msg;
+        toastDot.className = 'w-2.5 h-2.5 rounded-full shrink-0 ' + (
+          variant === 'error' ? 'bg-rose-400' : variant === 'info' ? 'bg-indigo-400' : 'bg-emerald-400'
+        );
+        toastBanner.classList.remove('hidden');
+        toastTimer = setTimeout(() => {
+          toastBanner.classList.add('hidden');
+        }, 3000);
+      }
+
+      function copyToClipboard(text, successMsg) {
+        try {
+          const el = document.createElement('textarea');
+          el.value = text;
+          el.setAttribute('readonly', '');
+          el.style.position = 'fixed';
+          el.style.left = '-9999px';
+          el.style.top = '0';
+          document.body.appendChild(el);
+          el.select();
+          el.setSelectionRange(0, el.value.length);
+          const copied = document.execCommand('copy');
+          document.body.removeChild(el);
+          if (copied) {
+            showToast(successMsg || 'Copied!');
+            return;
+          }
+        } catch (err) {
+          // Fallback to navigator.clipboard below
+        }
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(
+            () => showToast(successMsg || 'Copied!'),
+            () => showToast('Copy not permitted in this browser context.', 'error')
+          );
+        } else {
+          showToast('Copy not permitted in this browser context.', 'error');
+        }
+      }
+
+      function isEmailItem(item) {
+        const val = (item.target || '').trim();
+        return item.type === 'email' || (!val.startsWith('http://') && !val.startsWith('https://') && val.includes('@'));
+      }
+
+      function buildHref(item) {
+        const raw = (item.target || '').trim();
+        if (isEmailItem(item)) {
+          return 'mailto:' + raw.replace(/^mailto:/i, '');
+        }
+        if (!/^https?:\/\//i.test(raw)) {
+          return 'https://' + raw;
+        }
+        return raw;
+      }
+
+
+      function getIconConfig(type) {
+        switch (type) {
+          case 'tiktok':
+            return {
+              bg: 'bg-slate-900 text-white',
+              badge: 'bg-rose-50 text-rose-700 border-rose-200',
+              icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>`,
+            };
+          case 'instagram':
+            return {
+              bg: 'bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 text-white',
+              badge: 'bg-purple-50 text-purple-700 border-purple-200',
+              icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>`,
+            };
+          case 'email':
+            return {
+              bg: 'bg-indigo-600 text-white',
+              badge: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+              icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>`,
+            };
+          case 'whatsapp':
+            return {
+              bg: 'bg-emerald-600 text-white',
+              badge: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+              icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>`,
+            };
+          default:
+            return {
+              bg: 'bg-teal-600 text-white',
+              badge: 'bg-teal-50 text-teal-700 border-teal-200',
+              icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>`,
+            };
+        }
+      }
+
+      function renderLinkButtons() {
+        linksList.innerHTML = '';
+
+        appState.items.forEach((item) => {
+          const href = buildHref(item);
+          const cfg = getIconConfig(item.type);
+          const emailMode = isEmailItem(item);
+          const cleanEmail = item.target.replace(/^mailto:/i, '').trim();
+
+          const card = document.createElement('div');
+          card.className = 'hub-card bg-white/95 backdrop-blur rounded-2xl p-4 border border-slate-200/80 shadow-xs flex items-center justify-between gap-3';
+
+          const mainLink = document.createElement('a');
+          mainLink.href = href;
+          if (!emailMode) {
+            mainLink.target = '_blank';
+            mainLink.rel = 'noopener noreferrer';
+          }
+          mainLink.className = 'flex items-center gap-3.5 min-w-0 flex-1 group focus:outline-none';
+
+          const iconWrap = document.createElement('div');
+          iconWrap.className = `w-12 h-12 rounded-2xl ${cfg.bg} flex items-center justify-center shrink-0 shadow-xs transition-transform group-hover:scale-105`;
+          iconWrap.innerHTML = cfg.icon;
+
+          const textCol = document.createElement('div');
+          textCol.className = 'min-w-0 flex-1';
+
+          const titleLine = document.createElement('div');
+          titleLine.className = 'flex flex-wrap items-center gap-2';
+
+          const titleSpan = document.createElement('span');
+          titleSpan.className = 'text-base font-bold text-slate-900 group-hover:text-teal-700 transition-colors truncate';
+          titleSpan.textContent = item.title;
+
+          const badgeSpan = document.createElement('span');
+          badgeSpan.className = `px-2 py-0.5 text-[11px] font-semibold rounded-full border ${cfg.badge}`;
+          badgeSpan.textContent = item.badge || 'Link';
+
+          titleLine.appendChild(titleSpan);
+          titleLine.appendChild(badgeSpan);
+
+          const subP = document.createElement('p');
+          subP.className = 'text-xs sm:text-sm text-slate-500 truncate mt-0.5';
+          subP.textContent = item.subtitle || item.target;
+
+          textCol.appendChild(titleLine);
+          textCol.appendChild(subP);
+
+          mainLink.appendChild(iconWrap);
+          mainLink.appendChild(textCol);
+          card.appendChild(mainLink);
+
+          if (emailMode) {
+            const copyBtn = document.createElement('button');
+            copyBtn.type = 'button';
+            copyBtn.className = 'p-3 sm:px-3.5 sm:py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 active:bg-indigo-200 text-indigo-700 text-xs font-bold inline-flex items-center gap-1.5 border border-indigo-200/80 transition cursor-pointer shrink-0';
+            copyBtn.setAttribute('aria-label', `Copy email ${cleanEmail}`);
+            copyBtn.innerHTML = `
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span>Copy</span>
+            `;
+
+            copyBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              copyToClipboard(cleanEmail, `Copied ${cleanEmail}`);
+            });
+
+            card.appendChild(copyBtn);
+          } else {
+            const goLink = document.createElement('a');
+            goLink.href = href;
+            goLink.target = '_blank';
+            goLink.rel = 'noopener noreferrer';
+            goLink.setAttribute('aria-label', `Open ${item.title}`);
+            goLink.className = 'p-3 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition shrink-0';
+            goLink.innerHTML = `
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            `;
+            card.appendChild(goLink);
+          }
+
+          linksList.appendChild(card);
+        });
+      }
+
+      function escapeText(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderEditorList() {
+        manageItemsList.innerHTML = '';
+
+        appState.items.forEach((item, idx) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/70';
+
+          const meta = document.createElement('div');
+          meta.className = 'min-w-0 flex-1';
+          meta.innerHTML = `
+            <p class="text-sm font-semibold text-slate-800 truncate">${escapeText(item.title)}</p>
+            <p class="text-xs text-slate-500 truncate">${escapeText(item.target)}</p>
+          `;
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-100 transition shrink-0 cursor-pointer';
+          delBtn.textContent = 'Remove';
+          if (appState.items.length <= 1) {
+            delBtn.disabled = true;
+            delBtn.className += ' opacity-40 cursor-not-allowed';
+          }
+
+          delBtn.addEventListener('click', () => {
+            if (appState.items.length <= 1) {
+              showToast('At least one button must remain.', 'info');
+              return;
+            }
+            const removed = appState.items.splice(idx, 1)[0];
+            if (false) {
+              appState.qrTargetId = 'hub';
+            }
+            persistState();
+            syncInterface();
+            showToast(`Removed ${removed.title}`);
+          });
+
+          row.appendChild(meta);
+          row.appendChild(delBtn);
+          manageItemsList.appendChild(row);
+        });
+      }
+
+
+
+
+      function syncInterface() {
+        renderLinkButtons();
+        renderEditorList();
+      }
+
+      // Wire events
+      toggleEditorBtn.addEventListener('click', () => {
+        const opening = editorDrawer.classList.contains('hidden');
+        editorDrawer.classList.toggle('hidden', !opening);
+        toggleEditorBtn.setAttribute('aria-expanded', String(opening));
+        toggleEditorLabel.textContent = opening ? 'Close Editor' : 'Edit Links';
+      });
+
+
+      addItemForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = itemTitleInput.value.trim();
+        const type = itemTypeInput.value;
+        const target = itemTargetInput.value.trim();
+
+        if (!title || !target) {
+          showToast('Please enter both a label and a URL or email.', 'error');
+          return;
+        }
+
+        const badgeLabels = {
+          tiktok: 'TikTok',
+          instagram: 'Instagram',
+          email: 'Email',
+          whatsapp: 'WhatsApp',
+          link: 'Link',
+        };
+
+        appState.items.push({
+          id: 'item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          type,
+          title,
+          subtitle: target,
+          target,
+          badge: badgeLabels[type] || 'Link',
+        });
+
+        persistState();
+        syncInterface();
+        addItemForm.reset();
+        showToast(`Added ${title}`);
+      });
+
+      resetBtn.addEventListener('click', () => {
+        appState = cloneDefaults();
+        persistState();
+        syncInterface();
+        showToast('Restored default GENE X links');
+      });
+
+
+
+
+      closeToastBtn.addEventListener('click', () => {
+        toastBanner.classList.add('hidden');
+      });
+
+      window.addEventListener('DOMContentLoaded', () => {
+        syncInterface();
+        const img = document.getElementById('qrImage');
+        const ph = document.getElementById('qrPlaceholder');
+        const show = () => { img.classList.remove('hidden'); ph.classList.add('hidden'); };
+        if (img.complete && img.naturalWidth > 0) show();
+        else img.addEventListener('load', show);
+      });
+    })();
+  </script>
+</body>
+</html>
